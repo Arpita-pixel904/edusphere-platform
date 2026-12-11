@@ -10,6 +10,7 @@ import performanceRouter from "./routes/performance.js";
 import jobsRouter from "./routes/jobs.js";
 import observabilityRouter from "./routes/observability.js";
 import billingRouter from "./routes/billing.js";
+import tenantsRouter from "./routes/tenants.js";
 import {
   applySecurityHeaders,
   rateLimiter
@@ -17,11 +18,13 @@ import {
 import { authenticateOptional } from "./middleware/authMiddleware.js";
 import { correlationMiddleware, logEvent } from "./observability/logger.js";
 import { metricsRegistry } from "./observability/metricsRegistry.js";
+import { resolveTenantContext } from "./tenancy/tenantService.js";
 
 export function createApp() {
   const app = express();
 
   app.use(correlationMiddleware);
+  app.use(resolveTenantContext);
 
   app.use((req, res, next) => {
     const startNs = process.hrtime.bigint();
@@ -39,6 +42,7 @@ export function createApp() {
       });
       logEvent("info", "http.request.completed", {
         requestId: req.requestId,
+        tenantId: req.tenant?.id,
         method: req.method,
         path: req.path,
         statusCode: res.statusCode,
@@ -64,11 +68,13 @@ export function createApp() {
       service: "EduSphere LMS Backend API",
       status: "running",
       requestId: req.requestId,
+      tenantId: req.tenant?.id,
       endpoints: [
         "/health",
         "/health/live",
         "/health/ready",
         "/api/auth",
+        "/api/tenants",
         "/api/courses",
         "/api/enrollments",
         "/api/assessments",
@@ -87,6 +93,7 @@ export function createApp() {
       status: "ok",
       service: "edusphere-backend",
       requestId: req.requestId,
+      tenantId: req.tenant?.id,
       timestamp: new Date().toISOString()
     });
   });
@@ -104,6 +111,7 @@ export function createApp() {
   });
 
   app.use("/api/auth", authRouter);
+  app.use("/api/tenants", tenantsRouter);
   app.use("/api/courses", coursesRouter);
   app.use("/api/enrollments", enrollmentsRouter);
   app.use("/api/assessments", assessmentsRouter);

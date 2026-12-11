@@ -47,12 +47,16 @@ EduSphere is a full-stack Learning Management System (LMS) and AI-assisted study
 - **Assessment 10 — Enterprise Billing, Subscriptions & Webhook Reconciliation**
   - Subscription tiers (`free`, `pro`, `enterprise`), invoice checkout (`/api/billing/checkout`), and HMAC-SHA256 verified idempotent webhook reconciliation (`/api/billing/webhooks`)
 
+- **Assessment 11 — Multi-Tenant Organizations, Cohort Governance & Feature Flags**
+  - Tenant context middleware (`X-Tenant-Id`) and organization seat governance (`backend/src/tenancy/tenantService.js`)
+  - RBAC-protected tenant provisioning and live feature flag toggles (`PATCH /api/tenants/:tenantId/flags`)
+
 ## Project Structure
 
 ```text
 edusphere-platform/
 ├── frontend/               # Next.js 14 App Router + TypeScript + Tailwind CSS
-├── backend/                # Express.js REST API, Prisma ORM, Auth, Billing, AI & Telemetry
+├── backend/                # Express.js REST API, Prisma ORM, Auth, Billing, Tenancy & AI
 │   ├── prisma/             # PostgreSQL schema & idempotent seed script
 │   ├── src/ai/             # AI evaluation harness & golden regression benchmarks
 │   ├── src/billing/        # Subscription plans, invoice checkout & HMAC webhook handler
@@ -62,10 +66,11 @@ edusphere-platform/
 │   ├── src/observability/  # Correlation ID tracing, JSON logger & Prometheus registry
 │   ├── src/queue/          # Asynchronous background job queue, retries & DLQ
 │   ├── src/repositories/   # Dual-mode PostgreSQL / memory data access layer
-│   ├── src/routes/         # Auth, courses, enrollments, assessments, billing, AI & metrics
+│   ├── src/routes/         # Auth, tenants, courses, enrollments, assessments, billing & AI
 │   ├── src/security/       # Password hashing, JWT signing/verification & user store
 │   ├── src/services/       # Grounded AI orchestration and guardrail logic
+│   ├── src/tenancy/        # Multi-tenant isolation & runtime feature flag manager
 │   ├── src/validators/     # Request payload schema validation
-│   └── src/__tests__/      # Full integration, security, billing & AI regression tests
+│   └── src/__tests__/      # Full integration, security, billing, tenancy & AI tests
 ├── docs/                   # Per-assessment architecture & delivery notes
 └── README.md               # Project overview and progressive assessment log
