@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { AiMessage, Course, Lesson } from "@/types/lms";
 import { buildContextualAiReply } from "@/lib/aiAssistant";
+import { askAiBackend, sendAiFeedbackToApi } from "@/lib/apiClient";
 
 interface AiAssistantDrawerProps {
   isOpen: boolean;
@@ -48,7 +49,7 @@ export default function AiAssistantDrawer({
     }
   ]);
 
-  const sendPrompt = (promptText: string) => {
+  const sendPrompt = async (promptText: string) => {
     const trimmed = promptText.trim();
     if (!trimmed || isStreaming) return;
 
@@ -58,37 +59,63 @@ export default function AiAssistantDrawer({
       text: trimmed
     };
 
-    const reply = buildContextualAiReply(trimmed, activeCourse, activeLesson, simulateOutage);
-    const botId = `a-${Date.now() + 1}`;
+    setInput("");
+    setIsStreaming(true);
+
+    const apiResult = await askAiBackend({
+      prompt: trimmed,
+      courseId: activeCourse.id,
+      lessonId: activeLesson.id,
+      simulateOutage
+    });
+
+    const fallbackReply = buildContextualAiReply(
+      trimmed,
+      activeCourse,
+      activeLesson,
+      simulateOutage
+    );
+
+    const finalReply = apiResult
+      ? {
+          id: apiResult.id,
+          fullText: apiResult.answer,
+          citations: apiResult.citations,
+          fallbackUsed: apiResult.fallbackUsed
+        }
+      : {
+          id: `a-${Date.now() + 1}`,
+          fullText: fallbackReply.fullText,
+          citations: fallbackReply.citations,
+          fallbackUsed: fallbackReply.fallbackUsed
+        };
 
     setMessages((prev) => [
       ...prev,
       userMsg,
       {
-        id: botId,
+        id: finalReply.id,
         role: "assistant",
         text: "",
-        citations: reply.citations,
+        citations: finalReply.citations,
         feedback: null,
-        fallbackUsed: reply.fallbackUsed
+        fallbackUsed: finalReply.fallbackUsed
       }
     ]);
-    setInput("");
-    setIsStreaming(true);
 
     let index = 0;
     const interval = setInterval(() => {
-      index += 4;
+      index += 6;
       setMessages((prev) =>
         prev.map((m) =>
-          m.id === botId ? { ...m, text: reply.fullText.slice(0, index) } : m
+          m.id === finalReply.id ? { ...m, text: finalReply.fullText.slice(0, index) } : m
         )
       );
-      if (index >= reply.fullText.length) {
+      if (index >= finalReply.fullText.length) {
         clearInterval(interval);
         setIsStreaming(false);
       }
-    }, 18);
+    }, 15);
   };
 
   useEffect(() => {
@@ -98,17 +125,17 @@ export default function AiAssistantDrawer({
     }
   }, [isOpen, externalPrompt]);
 
-  const handleFeedback = (msgId: string, vote: "up" | "down") => {
+  const handleFeedback = async (msgId: string, vote: "up" | "down") => {
     setMessages((prev) =>
       prev.map((m) => (m.id === msgId ? { ...m, feedback: vote } : m))
     );
+    await sendAiFeedbackToApi(msgId, vote);
   };
 
   if (!isOpen) return null;
 
   return (
     <aside className="fixed inset-y-0 right-0 z-40 w-full sm:w-[420px] bg-white border-l border-slate-200 shadow-2xl flex flex-col">
-      {/* Header */}
       <div className="p-4 bg-slate-900 text-white flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Sparkles className="w-5 h-5 text-amber-400" />
@@ -128,7 +155,6 @@ export default function AiAssistantDrawer({
         </button>
       </div>
 
-      {/* Fallback Simulation Toggle */}
       <div className="px-4 py-2 bg-slate-100 border-b border-slate-200 flex items-center justify-between text-xs">
         <span className="text-slate-600 font-medium">Test Safe Fallback Mode</span>
         <input
@@ -139,7 +165,6 @@ export default function AiAssistantDrawer({
         />
       </div>
 
-      {/* Messages Feed */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {messages.map((msg) => (
           <div
@@ -163,7 +188,6 @@ export default function AiAssistantDrawer({
               )}
               <p>{msg.text || "..."}</p>
 
-              {/* Source References */}
               {msg.citations && msg.citations.length > 0 && (
                 <div className="mt-3 pt-2 border-t border-slate-200/80 space-y-1.5">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
@@ -182,7 +206,6 @@ export default function AiAssistantDrawer({
                 </div>
               )}
 
-              {/* Feedback Controls */}
               {msg.role === "assistant" && (
                 <div className="mt-2.5 flex items-center justify-end gap-2 text-xs text-slate-500">
                   <span>Helpful?</span>
@@ -209,7 +232,6 @@ export default function AiAssistantDrawer({
         ))}
       </div>
 
-      {/* Input Box */}
       <form
         onSubmit={(e) => {
           e.preventDefault();

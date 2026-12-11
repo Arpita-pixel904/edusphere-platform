@@ -24,11 +24,21 @@ EduSphere is a full-stack Learning Management System (LMS) and AI-assisted study
   - Role-Based Access Control (`learner`, `instructor`, `admin`) middleware protecting administrative endpoints
   - HTTP security headers (`nosniff`, `DENY`, `Permissions-Policy`) and sliding-window IP rate limiting
 
+- **Assessment 05 — Live Frontend–Backend Integration & Auth Session Hydration**
+  - Typed `apiClient` (`frontend/src/lib/apiClient.ts`) connecting Next.js UI workflows to live Express APIs with seamless offline fallback
+  - Real-time API connection indicator and role-based JWT session switching in the navigation bar
+  - End-to-end persistence for course publishing, assignment deliverables, and AI Copilot Q&A + feedback telemetry
+
 ## Project Structure
 
 ```text
 edusphere-platform/
 ├── frontend/               # Next.js 14 App Router + TypeScript + Tailwind CSS
+│   ├── src/app/            # Application layout, global styles, and hydrated workspace
+│   ├── src/components/     # Learner, Instructor, Admin, Navbar, and AI Copilot UI
+│   ├── src/lib/            # Typed API client, seed catalog data & AI assistant engine
+│   ├── src/types/          # TypeScript interfaces for LMS entities
+│   └── src/__tests__/      # Automated frontend & API client unit tests
 ├── backend/                # Express.js REST API, Prisma ORM, Auth & AI Orchestration
 │   ├── prisma/             # PostgreSQL schema & idempotent seed script
 │   ├── src/db/             # Prisma client lifecycle & persistence mode selector
