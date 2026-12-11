@@ -1,12 +1,13 @@
 {
   "name": "edusphere-backend",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
   "private": true,
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "test": "node --test src/__tests__/*.test.js",
+    "test:contract": "node --test src/__tests__/e2eContract.test.js",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "node prisma/seed.js"

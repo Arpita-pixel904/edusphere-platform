@@ -51,6 +51,9 @@ EduSphere is a full-stack Learning Management System (LMS) and AI-assisted study
   - Tenant context middleware (`X-Tenant-Id`) and organization seat governance (`backend/src/tenancy/tenantService.js`)
   - RBAC-protected tenant provisioning and live feature flag toggles (`PATCH /api/tenants/:tenantId/flags`)
 
+- **Assessment 12 — Automated Testing Pyramid, Concurrency & Contract Verification**
+  - End-to-end cross-domain lifecycle tests, 15-request parallel enrollment concurrency verification, and HTTP contract assertions (`backend/src/__tests__/e2eContract.test.js`)
+
 ## Project Structure
 
 ```text
@@ -71,6 +74,6 @@ edusphere-platform/
 │   ├── src/services/       # Grounded AI orchestration and guardrail logic
 │   ├── src/tenancy/        # Multi-tenant isolation & runtime feature flag manager
 │   ├── src/validators/     # Request payload schema validation
-│   └── src/__tests__/      # Full integration, security, billing, tenancy & AI tests
+│   └── src/__tests__/      # Unit, integration, concurrency & E2E contract test suites
 ├── docs/                   # Per-assessment architecture & delivery notes
 └── README.md               # Project overview and progressive assessment log
