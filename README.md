@@ -44,24 +44,28 @@ EduSphere is a full-stack Learning Management System (LMS) and AI-assisted study
 - **Assessment 09 — AI Evaluation Harness, Citation Scorer & Guardrail Regression**
   - Automated AI benchmark suite (`backend/src/ai/evalHarness.js`) validating keyword recall, source citation faithfulness, prompt-injection defense, and offline fallback reliability (`/api/ai/eval/run`)
 
+- **Assessment 10 — Enterprise Billing, Subscriptions & Webhook Reconciliation**
+  - Subscription tiers (`free`, `pro`, `enterprise`), invoice checkout (`/api/billing/checkout`), and HMAC-SHA256 verified idempotent webhook reconciliation (`/api/billing/webhooks`)
+
 ## Project Structure
 
 ```text
 edusphere-platform/
 ├── frontend/               # Next.js 14 App Router + TypeScript + Tailwind CSS
-├── backend/                # Express.js REST API, Prisma ORM, Auth, Cache, Queue, AI & Eval
+├── backend/                # Express.js REST API, Prisma ORM, Auth, Billing, AI & Telemetry
 │   ├── prisma/             # PostgreSQL schema & idempotent seed script
 │   ├── src/ai/             # AI evaluation harness & golden regression benchmarks
+│   ├── src/billing/        # Subscription plans, invoice checkout & HMAC webhook handler
 │   ├── src/cache/          # TTL cache-aside store & hit-rate telemetry
 │   ├── src/db/             # Prisma client lifecycle & persistence mode selector
 │   ├── src/middleware/     # JWT auth, RBAC role guards, security headers & rate limiter
 │   ├── src/observability/  # Correlation ID tracing, JSON logger & Prometheus registry
 │   ├── src/queue/          # Asynchronous background job queue, retries & DLQ
 │   ├── src/repositories/   # Dual-mode PostgreSQL / memory data access layer
-│   ├── src/routes/         # Auth, courses, enrollments, assessments, AI, eval, jobs & metrics
+│   ├── src/routes/         # Auth, courses, enrollments, assessments, billing, AI & metrics
 │   ├── src/security/       # Password hashing, JWT signing/verification & user store
 │   ├── src/services/       # Grounded AI orchestration and guardrail logic
 │   ├── src/validators/     # Request payload schema validation
-│   └── src/__tests__/      # API, persistence, security, cache, queue, tracing & AI eval tests
+│   └── src/__tests__/      # Full integration, security, billing & AI regression tests
 ├── docs/                   # Per-assessment architecture & delivery notes
 └── README.md               # Project overview and progressive assessment log

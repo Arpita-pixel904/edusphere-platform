@@ -9,6 +9,7 @@ import authRouter from "./routes/auth.js";
 import performanceRouter from "./routes/performance.js";
 import jobsRouter from "./routes/jobs.js";
 import observabilityRouter from "./routes/observability.js";
+import billingRouter from "./routes/billing.js";
 import {
   applySecurityHeaders,
   rateLimiter
@@ -73,6 +74,7 @@ export function createApp() {
         "/api/assessments",
         "/api/ai",
         "/api/ai/eval/run",
+        "/api/billing/plans",
         "/api/performance/metrics",
         "/api/jobs",
         "/api/observability/summary"
@@ -107,6 +109,7 @@ export function createApp() {
   app.use("/api/assessments", assessmentsRouter);
   app.use("/api/ai/eval", aiEvalRouter);
   app.use("/api/ai", aiRouter);
+  app.use("/api/billing", billingRouter);
   app.use("/api/performance", performanceRouter);
   app.use("/api/jobs", jobsRouter);
   app.use("/api/observability", observabilityRouter);
