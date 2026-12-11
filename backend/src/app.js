@@ -7,14 +7,19 @@ import aiRouter from "./routes/ai.js";
 import authRouter from "./routes/auth.js";
 import performanceRouter from "./routes/performance.js";
 import jobsRouter from "./routes/jobs.js";
+import observabilityRouter from "./routes/observability.js";
 import {
   applySecurityHeaders,
   rateLimiter
 } from "./middleware/securityMiddleware.js";
 import { authenticateOptional } from "./middleware/authMiddleware.js";
+import { correlationMiddleware, logEvent } from "./observability/logger.js";
+import { metricsRegistry } from "./observability/metricsRegistry.js";
 
 export function createApp() {
   const app = express();
+
+  app.use(correlationMiddleware);
 
   app.use((req, res, next) => {
     const startNs = process.hrtime.bigint();
@@ -24,13 +29,26 @@ export function createApp() {
       if (!res.headersSent) {
         res.setHeader("X-Response-Time", `${durationMs.toFixed(2)}ms`);
       }
+      metricsRegistry.recordHttpRequest({
+        method: req.method,
+        path: req.path,
+        statusCode: res.statusCode,
+        durationMs
+      });
+      logEvent("info", "http.request.completed", {
+        requestId: req.requestId,
+        method: req.method,
+        path: req.path,
+        statusCode: res.statusCode,
+        durationMs: Number(durationMs.toFixed(2))
+      });
       return originalEnd.apply(this, args);
     };
     next();
   });
 
   app.use(applySecurityHeaders);
-  app.use(rateLimiter({ windowMs: 60_000, maxRequests: 200 }));
+  app.use(rateLimiter({ windowMs: 60_000, maxRequests: 250 }));
   app.use(
     cors({
       origin: process.env.CORS_ORIGIN || "*"
@@ -43,15 +61,19 @@ export function createApp() {
     res.json({
       service: "EduSphere LMS Backend API",
       status: "running",
+      requestId: req.requestId,
       endpoints: [
         "/health",
+        "/health/live",
+        "/health/ready",
         "/api/auth",
         "/api/courses",
         "/api/enrollments",
         "/api/assessments",
         "/api/ai",
         "/api/performance/metrics",
-        "/api/jobs"
+        "/api/jobs",
+        "/api/observability/summary"
       ]
     });
   });
@@ -60,6 +82,19 @@ export function createApp() {
     res.json({
       status: "ok",
       service: "edusphere-backend",
+      requestId: req.requestId,
+      timestamp: new Date().toISOString()
+    });
+  });
+
+  app.get("/health/live", (req, res) => {
+    res.json({ status: "alive", uptimeSeconds: Math.round(process.uptime()) });
+  });
+
+  app.get("/health/ready", (req, res) => {
+    res.json({
+      status: "ready",
+      persistenceMode: process.env.PERSISTENCE_MODE || "memory",
       timestamp: new Date().toISOString()
     });
   });
@@ -71,9 +106,13 @@ export function createApp() {
   app.use("/api/ai", aiRouter);
   app.use("/api/performance", performanceRouter);
   app.use("/api/jobs", jobsRouter);
+  app.use("/api/observability", observabilityRouter);
 
   app.use((req, res) => {
-    res.status(404).json({ error: `Route ${req.method} ${req.path} not found` });
+    res.status(404).json({
+      error: `Route ${req.method} ${req.path} not found`,
+      requestId: req.requestId
+    });
   });
 
   return app;

@@ -37,22 +37,27 @@ EduSphere is a full-stack Learning Management System (LMS) and AI-assisted study
   - Background `AsyncJobQueue` (`backend/src/queue/jobQueue.js`) with retry policies, dead-letter queue isolation, and domain handlers
   - Automatic job enqueueing on learner enrollments and 100% course completion certificate issuance (`/api/jobs`)
 
+- **Assessment 08 — Observability, Structured Logging & Distributed Tracing**
+  - Correlation ID (`X-Request-Id`) propagation and structured JSON audit logging (`backend/src/observability/logger.js`)
+  - HTTP latency (`avg`, `p95`), status-bucket telemetry, Prometheus metrics (`/api/observability/prometheus`), and `/health/live` + `/health/ready` probes
+
 ## Project Structure
 
 ```text
 edusphere-platform/
 ├── frontend/               # Next.js 14 App Router + TypeScript + Tailwind CSS
-├── backend/                # Express.js REST API, Prisma ORM, Auth, Cache, Queue & AI
+├── backend/                # Express.js REST API, Prisma ORM, Auth, Cache, Queue & Telemetry
 │   ├── prisma/             # PostgreSQL schema & idempotent seed script
 │   ├── src/cache/          # TTL cache-aside store & hit-rate telemetry
 │   ├── src/db/             # Prisma client lifecycle & persistence mode selector
 │   ├── src/middleware/     # JWT auth, RBAC role guards, security headers & rate limiter
+│   ├── src/observability/  # Correlation ID tracing, JSON logger & Prometheus registry
 │   ├── src/queue/          # Asynchronous background job queue, retries & DLQ
 │   ├── src/repositories/   # Dual-mode PostgreSQL / memory data access layer
-│   ├── src/routes/         # Auth, courses, enrollments, assessments, AI, metrics & jobs
+│   ├── src/routes/         # Auth, courses, enrollments, assessments, AI, jobs & telemetry
 │   ├── src/security/       # Password hashing, JWT signing/verification & user store
 │   ├── src/services/       # Grounded AI orchestration and guardrail logic
 │   ├── src/validators/     # Request payload schema validation
-│   └── src/__tests__/      # API, persistence, security, cache & job queue tests
+│   └── src/__tests__/      # Comprehensive integration & telemetry test suites
 ├── docs/                   # Per-assessment architecture & delivery notes
 └── README.md               # Project overview and progressive assessment log
