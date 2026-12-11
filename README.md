@@ -14,21 +14,23 @@ EduSphere is a full-stack Learning Management System (LMS) and AI-assisted study
   - Course, lesson, idempotent enrollment, quiz auto-grading, and assignment submission endpoints
   - Grounded AI Orchestration service with citation synthesis, prompt-injection guardrails, safe fallback handling, and feedback audit endpoints
 
+- **Assessment 03 — Database Design & Persistence Layer**
+  - PostgreSQL relational schema via Prisma ORM (`backend/prisma/schema.prisma`) covering courses, lessons, quizzes, enrollments, attempts, submissions, and AI audit logs
+  - Idempotent upsert seeding script (`backend/prisma/seed.js`)
+  - Dual-mode `lmsRepository` abstraction supporting PostgreSQL in production and deterministic in-memory persistence in automated test suites
+
 ## Project Structure
 
 ```text
 edusphere-platform/
 ├── frontend/               # Next.js 14 App Router + TypeScript + Tailwind CSS
-│   ├── src/app/            # Application layout, global styles, and entry workspace
-│   ├── src/components/     # Learner, Instructor, Admin, Navbar, and AI Copilot UI
-│   ├── src/lib/            # Seed catalog data and grounded AI assistant engine
-│   ├── src/types/          # TypeScript interfaces for LMS entities
-│   └── src/__tests__/      # Automated frontend unit tests
-├── backend/                # Express.js REST API & AI Orchestration Service
+├── backend/                # Express.js REST API, Prisma ORM & AI Orchestration
+│   ├── prisma/             # PostgreSQL schema & idempotent seed script
+│   ├── src/db/             # Prisma client lifecycle & persistence mode selector
+│   ├── src/repositories/   # Dual-mode PostgreSQL / memory data access layer
 │   ├── src/routes/         # Courses, enrollments, assessments, and AI routes
 │   ├── src/services/       # Grounded AI orchestration and guardrail logic
 │   ├── src/validators/     # Request payload schema validation
-│   ├── src/store/          # Seeded in-memory store & idempotency registry
-│   └── src/__tests__/      # Automated HTTP API integration tests
+│   └── src/__tests__/      # API & persistence layer integration tests
 ├── docs/                   # Per-assessment architecture & delivery notes
 └── README.md               # Project overview and progressive assessment log

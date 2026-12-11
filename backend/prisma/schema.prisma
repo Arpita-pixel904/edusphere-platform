@@ -1,0 +1,114 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Course {
+  id           String                 @id @default(cuid())
+  slug         String                 @unique
+  title        String
+  instructor   String
+  category     String
+  level        String                 @default("Intermediate")
+  description  String
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
+  lessons      Lesson[]
+  enrollments  Enrollment[]
+  submissions  AssignmentSubmission[]
+  aiLogs       AiInteraction[]
+
+  @@index([category])
+}
+
+model Lesson {
+  id           String          @id @default(cuid())
+  courseId     String
+  course       Course          @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title        String
+  duration     String          @default("15 min")
+  content      String
+  keyTakeaways Json
+  orderIndex   Int             @default(1)
+  createdAt    DateTime        @default(now())
+  quiz         QuizQuestion[]
+  attempts     QuizAttempt[]
+
+  @@index([courseId])
+}
+
+model QuizQuestion {
+  id           String   @id @default(cuid())
+  lessonId     String
+  lesson       Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  question     String
+  options      Json
+  correctIndex Int
+
+  @@index([lessonId])
+}
+
+model Enrollment {
+  id                 String   @id @default(cuid())
+  courseId           String
+  course             Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  learnerId          String
+  learnerName        String
+  progress           Int      @default(0)
+  completedLessonIds Json     @default("[]")
+  enrolledAt         DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@unique([courseId, learnerName])
+  @@index([learnerId])
+}
+
+model QuizAttempt {
+  id             String   @id @default(cuid())
+  courseId       String
+  lessonId       String
+  lesson         Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  learnerName    String
+  score          Int
+  totalQuestions Int
+  percentage     Int
+  passed         Boolean
+  breakdown      Json
+  submittedAt    DateTime @default(now())
+
+  @@index([lessonId, learnerName])
+}
+
+model AssignmentSubmission {
+  id           String   @id @default(cuid())
+  courseId     String
+  course       Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  learnerName  String
+  repoOrDocUrl String
+  notes        String?
+  status       String   @default("Submitted")
+  score        Int?
+  submittedAt  DateTime @default(now())
+
+  @@index([courseId, learnerName])
+}
+
+model AiInteraction {
+  id                 String   @id @default(cuid())
+  courseId           String
+  course             Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessonId           String?
+  prompt             String
+  answer             String
+  citations          Json
+  fallbackUsed       Boolean  @default(false)
+  guardrailTriggered Boolean  @default(false)
+  feedback           String?
+  createdAt          DateTime @default(now())
+
+  @@index([courseId])
+}
