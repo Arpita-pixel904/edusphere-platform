@@ -4,6 +4,7 @@ import coursesRouter from "./routes/courses.js";
 import enrollmentsRouter from "./routes/enrollments.js";
 import assessmentsRouter from "./routes/assessments.js";
 import aiRouter from "./routes/ai.js";
+import aiEvalRouter from "./routes/aiEval.js";
 import authRouter from "./routes/auth.js";
 import performanceRouter from "./routes/performance.js";
 import jobsRouter from "./routes/jobs.js";
@@ -71,6 +72,7 @@ export function createApp() {
         "/api/enrollments",
         "/api/assessments",
         "/api/ai",
+        "/api/ai/eval/run",
         "/api/performance/metrics",
         "/api/jobs",
         "/api/observability/summary"
@@ -103,6 +105,7 @@ export function createApp() {
   app.use("/api/courses", coursesRouter);
   app.use("/api/enrollments", enrollmentsRouter);
   app.use("/api/assessments", assessmentsRouter);
+  app.use("/api/ai/eval", aiEvalRouter);
   app.use("/api/ai", aiRouter);
   app.use("/api/performance", performanceRouter);
   app.use("/api/jobs", jobsRouter);
