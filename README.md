@@ -54,11 +54,15 @@ EduSphere is a full-stack Learning Management System (LMS) and AI-assisted study
 - **Assessment 12 — Automated Testing Pyramid, Concurrency & Contract Verification**
   - End-to-end cross-domain lifecycle tests, 15-request parallel enrollment concurrency verification, and HTTP contract assertions (`backend/src/__tests__/e2eContract.test.js`)
 
+- **Assessment 13 — Containerization, Docker Compose & GitHub Actions CI/CD**
+  - Multi-stage non-root Dockerfiles (`backend/Dockerfile`, `frontend/Dockerfile`), full-stack `docker-compose.yml`, and automated GitHub Actions CI/CD workflow (`.github/workflows/ci-cd.yml`)
+
 ## Project Structure
 
 ```text
 edusphere-platform/
-├── frontend/               # Next.js 14 App Router + TypeScript + Tailwind CSS
+├── .github/workflows/      # GitHub Actions CI/CD pipeline (tests + Next.js build)
+├── frontend/               # Next.js 14 App Router + TypeScript + Tailwind CSS + Dockerfile
 ├── backend/                # Express.js REST API, Prisma ORM, Auth, Billing, Tenancy & AI
 │   ├── prisma/             # PostgreSQL schema & idempotent seed script
 │   ├── src/ai/             # AI evaluation harness & golden regression benchmarks
@@ -75,5 +79,6 @@ edusphere-platform/
 │   ├── src/tenancy/        # Multi-tenant isolation & runtime feature flag manager
 │   ├── src/validators/     # Request payload schema validation
 │   └── src/__tests__/      # Unit, integration, concurrency & E2E contract test suites
+├── docker-compose.yml      # Multi-service PostgreSQL + Backend + Frontend orchestration
 ├── docs/                   # Per-assessment architecture & delivery notes
 └── README.md               # Project overview and progressive assessment log
