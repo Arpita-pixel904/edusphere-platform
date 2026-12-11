@@ -19,18 +19,25 @@ EduSphere is a full-stack Learning Management System (LMS) and AI-assisted study
   - Idempotent upsert seeding script (`backend/prisma/seed.js`)
   - Dual-mode `lmsRepository` abstraction supporting PostgreSQL in production and deterministic in-memory persistence in automated test suites
 
+- **Assessment 04 — Authentication, RBAC & Security Controls**
+  - Salted `scrypt` password hashing and HS256 JWT authentication (`/api/auth/register`, `/api/auth/login`, `/api/auth/me`)
+  - Role-Based Access Control (`learner`, `instructor`, `admin`) middleware protecting administrative endpoints
+  - HTTP security headers (`nosniff`, `DENY`, `Permissions-Policy`) and sliding-window IP rate limiting
+
 ## Project Structure
 
 ```text
 edusphere-platform/
 ├── frontend/               # Next.js 14 App Router + TypeScript + Tailwind CSS
-├── backend/                # Express.js REST API, Prisma ORM & AI Orchestration
+├── backend/                # Express.js REST API, Prisma ORM, Auth & AI Orchestration
 │   ├── prisma/             # PostgreSQL schema & idempotent seed script
 │   ├── src/db/             # Prisma client lifecycle & persistence mode selector
+│   ├── src/middleware/     # JWT auth, RBAC role guards, security headers & rate limiter
 │   ├── src/repositories/   # Dual-mode PostgreSQL / memory data access layer
-│   ├── src/routes/         # Courses, enrollments, assessments, and AI routes
+│   ├── src/routes/         # Auth, courses, enrollments, assessments, and AI routes
+│   ├── src/security/       # Password hashing, JWT signing/verification & user store
 │   ├── src/services/       # Grounded AI orchestration and guardrail logic
 │   ├── src/validators/     # Request payload schema validation
-│   └── src/__tests__/      # API & persistence layer integration tests
+│   └── src/__tests__/      # API, persistence & security integration tests
 ├── docs/                   # Per-assessment architecture & delivery notes
 └── README.md               # Project overview and progressive assessment log

@@ -4,16 +4,40 @@ import coursesRouter from "./routes/courses.js";
 import enrollmentsRouter from "./routes/enrollments.js";
 import assessmentsRouter from "./routes/assessments.js";
 import aiRouter from "./routes/ai.js";
+import authRouter from "./routes/auth.js";
+import {
+  applySecurityHeaders,
+  rateLimiter
+} from "./middleware/securityMiddleware.js";
+import { authenticateOptional } from "./middleware/authMiddleware.js";
 
 export function createApp() {
   const app = express();
 
+  app.use(applySecurityHeaders);
+  app.use(rateLimiter({ windowMs: 60_000, maxRequests: 200 }));
   app.use(
     cors({
       origin: process.env.CORS_ORIGIN || "*"
     })
   );
   app.use(express.json({ limit: "1mb" }));
+  app.use(authenticateOptional);
+
+  app.get("/", (req, res) => {
+    res.json({
+      service: "EduSphere LMS Backend API",
+      status: "running",
+      endpoints: [
+        "/health",
+        "/api/auth",
+        "/api/courses",
+        "/api/enrollments",
+        "/api/assessments",
+        "/api/ai"
+      ]
+    });
+  });
 
   app.get("/health", (req, res) => {
     res.json({
@@ -23,6 +47,7 @@ export function createApp() {
     });
   });
 
+  app.use("/api/auth", authRouter);
   app.use("/api/courses", coursesRouter);
   app.use("/api/enrollments", enrollmentsRouter);
   app.use("/api/assessments", assessmentsRouter);
