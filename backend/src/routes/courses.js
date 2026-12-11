@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { db, generateId } from "../store/memoryStore.js";
 import { validateCoursePayload } from "../validators/schemas.js";
+import { appCache } from "../cache/cacheService.js";
 
 const router = Router();
 
@@ -8,6 +9,13 @@ router.get("/", (req, res) => {
   const { search = "", category = "" } = req.query;
   const q = String(search).toLowerCase().trim();
   const cat = String(category).toLowerCase().trim();
+  const cacheKey = `courses:list:${q}:${cat}`;
+
+  const cached = appCache.get(cacheKey);
+  if (cached) {
+    res.setHeader("X-Cache", "HIT");
+    return res.json(cached);
+  }
 
   const filtered = db.courses.filter((c) => {
     const matchesSearch =
@@ -19,18 +27,33 @@ router.get("/", (req, res) => {
     return matchesSearch && matchesCategory;
   });
 
-  res.json({
+  const payload = {
     total: filtered.length,
     courses: filtered
-  });
+  };
+
+  appCache.set(cacheKey, payload);
+  res.setHeader("X-Cache", "MISS");
+  return res.json(payload);
 });
 
 router.get("/:courseId", (req, res) => {
+  const cacheKey = `courses:item:${req.params.courseId}`;
+  const cached = appCache.get(cacheKey);
+  if (cached) {
+    res.setHeader("X-Cache", "HIT");
+    return res.json(cached);
+  }
+
   const course = db.courses.find((c) => c.id === req.params.courseId);
   if (!course) {
     return res.status(404).json({ error: "Course not found" });
   }
-  return res.json({ course });
+
+  const payload = { course };
+  appCache.set(cacheKey, payload);
+  res.setHeader("X-Cache", "MISS");
+  return res.json(payload);
 });
 
 router.post("/", (req, res) => {
@@ -50,6 +73,7 @@ router.post("/", (req, res) => {
   };
 
   db.courses.unshift(newCourse);
+  appCache.invalidatePrefix("courses:");
   return res.status(201).json({ course: newCourse });
 });
 
@@ -74,6 +98,7 @@ router.post("/:courseId/lessons", (req, res) => {
   };
 
   course.lessons.push(newLesson);
+  appCache.invalidatePrefix("courses:");
   return res.status(201).json({ lesson: newLesson, courseId: course.id });
 });
 

@@ -29,25 +29,25 @@ EduSphere is a full-stack Learning Management System (LMS) and AI-assisted study
   - Real-time API connection indicator and role-based JWT session switching in the navigation bar
   - End-to-end persistence for course publishing, assignment deliverables, and AI Copilot Q&A + feedback telemetry
 
+- **Assessment 06 — Caching Layer, Rate-Limit Telemetry & Performance Optimization**
+  - TTL cache-aside service (`backend/src/cache/cacheService.js`) with prefix invalidation on mutations and `X-Cache` response headers
+  - High-resolution `X-Response-Time` latency tracking and `GET /api/performance/metrics` telemetry endpoint
+
 ## Project Structure
 
 ```text
 edusphere-platform/
 ├── frontend/               # Next.js 14 App Router + TypeScript + Tailwind CSS
-│   ├── src/app/            # Application layout, global styles, and hydrated workspace
-│   ├── src/components/     # Learner, Instructor, Admin, Navbar, and AI Copilot UI
-│   ├── src/lib/            # Typed API client, seed catalog data & AI assistant engine
-│   ├── src/types/          # TypeScript interfaces for LMS entities
-│   └── src/__tests__/      # Automated frontend & API client unit tests
-├── backend/                # Express.js REST API, Prisma ORM, Auth & AI Orchestration
+├── backend/                # Express.js REST API, Prisma ORM, Auth, Cache & AI Orchestration
 │   ├── prisma/             # PostgreSQL schema & idempotent seed script
+│   ├── src/cache/          # TTL cache-aside store & hit-rate telemetry
 │   ├── src/db/             # Prisma client lifecycle & persistence mode selector
 │   ├── src/middleware/     # JWT auth, RBAC role guards, security headers & rate limiter
 │   ├── src/repositories/   # Dual-mode PostgreSQL / memory data access layer
-│   ├── src/routes/         # Auth, courses, enrollments, assessments, and AI routes
+│   ├── src/routes/         # Auth, courses, enrollments, assessments, AI & performance routes
 │   ├── src/security/       # Password hashing, JWT signing/verification & user store
 │   ├── src/services/       # Grounded AI orchestration and guardrail logic
 │   ├── src/validators/     # Request payload schema validation
-│   └── src/__tests__/      # API, persistence & security integration tests
+│   └── src/__tests__/      # API, persistence, security & performance tests
 ├── docs/                   # Per-assessment architecture & delivery notes
 └── README.md               # Project overview and progressive assessment log

@@ -5,6 +5,7 @@ import enrollmentsRouter from "./routes/enrollments.js";
 import assessmentsRouter from "./routes/assessments.js";
 import aiRouter from "./routes/ai.js";
 import authRouter from "./routes/auth.js";
+import performanceRouter from "./routes/performance.js";
 import {
   applySecurityHeaders,
   rateLimiter
@@ -13,6 +14,19 @@ import { authenticateOptional } from "./middleware/authMiddleware.js";
 
 export function createApp() {
   const app = express();
+
+  app.use((req, res, next) => {
+    const startNs = process.hrtime.bigint();
+    const originalEnd = res.end;
+    res.end = function (...args) {
+      const durationMs = Number(process.hrtime.bigint() - startNs) / 1_000_000;
+      if (!res.headersSent) {
+        res.setHeader("X-Response-Time", `${durationMs.toFixed(2)}ms`);
+      }
+      return originalEnd.apply(this, args);
+    };
+    next();
+  });
 
   app.use(applySecurityHeaders);
   app.use(rateLimiter({ windowMs: 60_000, maxRequests: 200 }));
@@ -34,7 +48,8 @@ export function createApp() {
         "/api/courses",
         "/api/enrollments",
         "/api/assessments",
-        "/api/ai"
+        "/api/ai",
+        "/api/performance/metrics"
       ]
     });
   });
@@ -52,6 +67,7 @@ export function createApp() {
   app.use("/api/enrollments", enrollmentsRouter);
   app.use("/api/assessments", assessmentsRouter);
   app.use("/api/ai", aiRouter);
+  app.use("/api/performance", performanceRouter);
 
   app.use((req, res) => {
     res.status(404).json({ error: `Route ${req.method} ${req.path} not found` });
