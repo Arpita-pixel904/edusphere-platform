@@ -1,26 +1,19 @@
-FROM node:20-alpine AS deps
+FROM node:20-alpine AS base
 WORKDIR /app
-COPY package*.json ./
-RUN npm ci
 
-FROM node:20-alpine AS builder
-WORKDIR /app
-COPY --from=deps /app/node_modules ./node_modules
-COPY . .
-ARG NEXT_PUBLIC_API_URL=http://localhost:4000
-ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
-RUN npm run build
+COPY package.json ./
+COPY prisma ./prisma/
 
-FROM node:20-alpine AS runner
-WORKDIR /app
+RUN npm install --omit=dev && npx prisma generate
+
+COPY src ./src/
+
 ENV NODE_ENV=production
-ENV PORT=3000
+ENV PORT=4000
+EXPOSE 4000
 
-COPY --from=builder /app/public ./public 2>/dev/null || true
-COPY --from=builder /app/.next ./.next
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/package.json ./package.json
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD wget -qO- http://localhost:4000/health/live || exit 1
 
-EXPOSE 3000
 USER node
-CMD ["npm", "start"]
+CMD ["node", "src/server.js"]
