@@ -33,21 +33,26 @@ EduSphere is a full-stack Learning Management System (LMS) and AI-assisted study
   - TTL cache-aside service (`backend/src/cache/cacheService.js`) with prefix invalidation on mutations and `X-Cache` response headers
   - High-resolution `X-Response-Time` latency tracking and `GET /api/performance/metrics` telemetry endpoint
 
+- **Assessment 07 — Asynchronous Job Queues, Workers & Event Workflows**
+  - Background `AsyncJobQueue` (`backend/src/queue/jobQueue.js`) with retry policies, dead-letter queue isolation, and domain handlers
+  - Automatic job enqueueing on learner enrollments and 100% course completion certificate issuance (`/api/jobs`)
+
 ## Project Structure
 
 ```text
 edusphere-platform/
 ├── frontend/               # Next.js 14 App Router + TypeScript + Tailwind CSS
-├── backend/                # Express.js REST API, Prisma ORM, Auth, Cache & AI Orchestration
+├── backend/                # Express.js REST API, Prisma ORM, Auth, Cache, Queue & AI
 │   ├── prisma/             # PostgreSQL schema & idempotent seed script
 │   ├── src/cache/          # TTL cache-aside store & hit-rate telemetry
 │   ├── src/db/             # Prisma client lifecycle & persistence mode selector
 │   ├── src/middleware/     # JWT auth, RBAC role guards, security headers & rate limiter
+│   ├── src/queue/          # Asynchronous background job queue, retries & DLQ
 │   ├── src/repositories/   # Dual-mode PostgreSQL / memory data access layer
-│   ├── src/routes/         # Auth, courses, enrollments, assessments, AI & performance routes
+│   ├── src/routes/         # Auth, courses, enrollments, assessments, AI, metrics & jobs
 │   ├── src/security/       # Password hashing, JWT signing/verification & user store
 │   ├── src/services/       # Grounded AI orchestration and guardrail logic
 │   ├── src/validators/     # Request payload schema validation
-│   └── src/__tests__/      # API, persistence, security & performance tests
+│   └── src/__tests__/      # API, persistence, security, cache & job queue tests
 ├── docs/                   # Per-assessment architecture & delivery notes
 └── README.md               # Project overview and progressive assessment log

@@ -6,6 +6,7 @@ import assessmentsRouter from "./routes/assessments.js";
 import aiRouter from "./routes/ai.js";
 import authRouter from "./routes/auth.js";
 import performanceRouter from "./routes/performance.js";
+import jobsRouter from "./routes/jobs.js";
 import {
   applySecurityHeaders,
   rateLimiter
@@ -49,7 +50,8 @@ export function createApp() {
         "/api/enrollments",
         "/api/assessments",
         "/api/ai",
-        "/api/performance/metrics"
+        "/api/performance/metrics",
+        "/api/jobs"
       ]
     });
   });
@@ -68,6 +70,7 @@ export function createApp() {
   app.use("/api/assessments", assessmentsRouter);
   app.use("/api/ai", aiRouter);
   app.use("/api/performance", performanceRouter);
+  app.use("/api/jobs", jobsRouter);
 
   app.use((req, res) => {
     res.status(404).json({ error: `Route ${req.method} ${req.path} not found` });

@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { db, generateId } from "../store/memoryStore.js";
 import { validateEnrollmentPayload } from "../validators/schemas.js";
+import { jobQueue } from "../queue/jobQueue.js";
 
 const router = Router();
 
@@ -50,7 +51,13 @@ router.post("/", (req, res) => {
   };
 
   db.enrollments.push(enrollment);
-  const responseBody = { enrollment, deduplicated: false };
+  const queuedJob = jobQueue.enqueue("enrollment.welcome_notification", {
+    enrollmentId: enrollment.id,
+    courseId: course.id,
+    learnerName: enrollment.learnerName
+  });
+
+  const responseBody = { enrollment, deduplicated: false, jobId: queuedJob.id };
   if (idemKey) db.idempotencyKeys.set(idemKey, responseBody);
 
   return res.status(201).json(responseBody);
@@ -74,7 +81,17 @@ router.patch("/:enrollmentId/progress", (req, res) => {
     Math.round((enrollment.completedLessonIds.length / totalLessons) * 100)
   );
 
-  return res.json({ enrollment });
+  let certificateJobId = null;
+  if (enrollment.progress === 100) {
+    const certJob = jobQueue.enqueue("certificate.generate", {
+      enrollmentId: enrollment.id,
+      courseId: enrollment.courseId,
+      learnerName: enrollment.learnerName
+    });
+    certificateJobId = certJob.id;
+  }
+
+  return res.json({ enrollment, certificateJobId });
 });
 
 export default router;
