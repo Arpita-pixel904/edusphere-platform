@@ -2,7 +2,7 @@
 
 EduSphere is a full-stack Learning Management System (LMS) and AI-assisted study platform designed for course authoring, learner progression, formative assessments, assignment submissions, and enterprise analytics.
 
-## Completed Assessments
+## Completed Assessments (01–15)
 
 - **Assessment 01 — LMS Learner & Author Frontend + AI Contextual Assistant**
   - Next.js 14 App Router + TypeScript + Tailwind CSS frontend (`frontend/`)
@@ -60,6 +60,9 @@ EduSphere is a full-stack Learning Management System (LMS) and AI-assisted study
 - **Assessment 14 — Cloud Deployment Blueprints & Production Runbooks**
   - Render (`render.yaml`) and Vercel (`frontend/vercel.json`) deployment manifests plus incident mitigation & operations runbook (`docs/production-runbook.md`)
 
+- **Assessment 15 — Final Capstone Release Gate & Live Cloud Deployment**
+  - Automated post-deploy smoke verification suite (`backend/scripts/smokeVerify.js`) and live cloud deployment configuration for Render + Vercel
+
 ## Project Structure
 
 ```text
@@ -67,7 +70,23 @@ edusphere-platform/
 ├── .github/workflows/      # GitHub Actions CI/CD pipeline
 ├── frontend/               # Next.js 14 App Router + TypeScript + Tailwind CSS + Vercel config
 ├── backend/                # Express.js REST API, Prisma ORM, Auth, Billing, Tenancy & AI
+│   ├── prisma/             # PostgreSQL schema & idempotent seed script
+│   ├── scripts/            # Post-deployment release smoke verification suite
+│   ├── src/ai/             # AI evaluation harness & golden regression benchmarks
+│   ├── src/billing/        # Subscription plans, invoice checkout & HMAC webhook handler
+│   ├── src/cache/          # TTL cache-aside store & hit-rate telemetry
+│   ├── src/db/             # Prisma client lifecycle & persistence mode selector
+│   ├── src/middleware/     # JWT auth, RBAC role guards, security headers & rate limiter
+│   ├── src/observability/  # Correlation ID tracing, JSON logger & Prometheus registry
+│   ├── src/queue/          # Asynchronous background job queue, retries & DLQ
+│   ├── src/repositories/   # Dual-mode PostgreSQL / memory data access layer
+│   ├── src/routes/         # Auth, tenants, courses, enrollments, assessments, billing & AI
+│   ├── src/security/       # Password hashing, JWT signing/verification & user store
+│   ├── src/services/       # Grounded AI orchestration and guardrail logic
+│   ├── src/tenancy/        # Multi-tenant isolation & runtime feature flag manager
+│   ├── src/validators/     # Request payload schema validation
+│   └── src/__tests__/      # Unit, integration, concurrency & E2E contract test suites
 ├── render.yaml             # Render cloud deployment blueprint for backend API
 ├── docker-compose.yml      # Multi-service PostgreSQL + Backend + Frontend orchestration
 ├── docs/                   # Per-assessment architecture notes & production runbook
-└── README.md               # Project overview and progressive assessment log
+└── README.md               # Project overview and complete assessment log
